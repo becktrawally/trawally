@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Score Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        select {
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover {
+            border-color: #764ba2;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .dashboard {
+            padding: 30px;
+        }
+
+        .dashboard-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .dashboard-empty p {
+            font-size: 1.2em;
+        }
+
+        .score-section {
+            display: none;
+        }
+
+        .score-section.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .student-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .student-info h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .score-entry {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .score-entry h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-field label {
+            font-size: 0.85em;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input[type="number"], input[type="text"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-absent {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-absent:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+        }
+
+        .btn-na {
+            background: #ffa500;
+            color: white;
+        }
+
+        .btn-na:hover {
+            background: #ff8c00;
+            transform: translateY(-2px);
+        }
+
+        .btn-download {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .results-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .results-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .results-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .results-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .grade-A {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .grade-B {
+            color: #2196f3;
+            font-weight: bold;
+        }
+
+        .grade-C {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        .grade-D {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .grade-F {
+            color: #9c27b0;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #f8f9fa;
+            color: #666;
+            text-align: center;
+            padding: 20px;
+            border-top: 2px solid #ddd;
+            font-style: italic;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            animation: slideUp 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.error {
+            background: #f44336;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .absent-indicator {
+            background: #ffcccc;
+            color: #c00;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+
+        .na-indicator {
+            background: #ffe0cc;
+            color: #ff6600;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .controls {
+                grid-template-columns: 1fr;
+            }
+
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .results-table {
+                font-size: 0.9em;
+            }
+
+            .results-table th, .results-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Student Score Management System</h1>
+            <p>Enter and manage student test and exam scores</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="gradeSelect">Select Grade:</label>
+                <select id="gradeSelect">
+                    <option value="">-- Choose Grade --</option>
+                    <option value="10">Grade 10</option>
+                    <option value="11">Grade 11</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="classSelect">Select Class:</label>
+                <select id="classSelect" disabled>
+                    <option value="">-- Choose Class --</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="subjectSelect">Select Subject:</label>
+                <select id="subjectSelect" disabled>
+                    <option value="">-- Choose Subject --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="dashboard-empty" id="emptyDashboard">
+                <p>Please select a class to start entering test scores. Thanks!</p>
+            </div>
+
+            <div class="score-section" id="scoreSection">
+                <div class="student-info" id="studentInfo"></div>
+
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%">0%</div>
+                    </div>
+                </div>
+
+                <div class="score-entry" id="scoreEntry"></div>
+
+                <div class="results-table" id="resultsTable" style="display: none;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Test Score</th>
+                                <th>Exam Score</th>
+                                <th>Average</th>
+                                <th>Grade</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-download" onclick="downloadReport()">Download Report</button>
+                    <button class="btn-reset" onclick="resetData()">Reset Scores</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Please select a class to start entering test scores. Thanks!
+        </footer>
+    </div>
+
+    <script>
+        // Data Structure
+        const classesData = {
+            10: {
+                Humanities: ["CAMARA ABDOULIE S.", "CEESAY LAMIN", "CEESAY MA ASTOU", "DIBBA KADDY", "JANNEH OUSMAN", "JARJU AMIE", "JENG MAGET", "JOOF EBOU", "KANTEH AMIE", "KEBBEH MBYE", "MENDY JACKSON", "MENDY OUMPLI", "MENDY SILBINOU", "MOMA JIM", "NJIE BIRAN", "NJIE MALANG", "TAMBEDOU AWA", "TOURAY SOHNA"],
+                "Home Science": ["BAH FATOUMATA", "CEESAY MARIAMA", "CHAM JARRA", "DIBBA SAINABOU", "JOBE ISATOU", "KANTEH ADAMA", "KANYI FATOUMATA", "MARONG AWA", "MARONG AWA A.", "SAINE ISATOU", "SAMBA ADAMA", "SAMBA AWA", "SARR JAINABA", "SECKA ADAMA", "SIDIBEH FANTA", "YANKATY KADDIJATOU"],
+                Technical: ["BAH CHERNO Y", "DRAMMEH ALAGIE", "JALLOW ALASAN", "JALLOW AMADOU", "JALLOW MOMODOU", "JALLOW SAMBA", "JATTA ALASAN", "MARENA EBRIMA", "ONIVOGUI LAMBERT", "SAIDY MODOU LAMIN"],
+                Business: ["BARRY MUHAMMED", "KAMASO FATOU"],
+                Science: ["NJAWAKU SAMUEL"]
+            },
+            11: {
+                Humanities: ["BAH AMADOU", "BAH CHABBI", "BAH ISATOU", "BARRY MARIAMA S.", "CHAM OUSMAN K.", "JALLOW FATOUMATA", "JANNEH OMAR", "JATTA FATOU", "MENDY JAMES T.", "NDOW ARAM", "SABALLY BINTA", "SABALLY SARJO", "SAIDY FATOUMATA", "SAINE NENEH", "TAMBEDOU MARIAMA", "TOURAY MAMA", "CEESAY ALHAGIE M", "BAH MUHAMMED", "KRUBALLY KARIM", "JALLOW JARIATOU"],
+                Business: ["BAH FATOU", "CEESAY ASSAN", "CEESAY AWA", "DARBOE WATEH", "DIBBA OUMIE", "GAYE HADIM", "GOMEZ JAMES T.", "JALLOW ADAMA HAWA", "JALLOW DEJA", "JALLOW ISATOU E.", "JARJU JACOB", "KASSAMA MUHAMMED", "LEIGH RAMATOULIE", "LESSY ROHEY", "MBYE NYIMASATA", "NJIE KANNI", "NJIE SAINEY", "SANNEH MARIAMA", "JABO ALHAGIE", "CHAM MAMADOU J"],
+                "Home Science": ["BAH ISATOU A", "GARJO NDEY BINTA", "SEY FATOU", "SOWE HADDY"],
+                Agriculture: ["SOWE FATOU", "SOWE ALIEU"]
+            }
+        };
+
+        const subjectsByClass = {
+            Humanities: ["English Language", "Mathematics", "Civic Education", "Government", "History", "Literature", "Islamic Studies", "CRE", "French", "Agricultural Science", "Physical Education", "ICT", "Visual Art"],
+            Business: ["English Language", "Mathematics", "Civic Education", "Business Management", "Financial Accounting", "Commerce", "Economics", "Islamic Studies", "CRE", "Physical Education", "ICT", "French", "Agricultural Science", "Visual Art"],
+            Technical: ["English Language", "Mathematics", "Civic Education", "Technical Drawing", "Wood Work", "Metal Work", "Islamic Studies", "CRE", "Physical Education", "ICT", "French", "Agricultural Science", "Visual Art"],
+            "Home Science": ["English Language", "Mathematics", "Civic Education", "Clothing & Textile", "Home Management", "Food & Nutrition", "Chemistry", "Islamic Studies", "CRE", "ICT", "French", "Agricultural Science", "Art"],
+            Science: ["English Language", "Mathematics", "Civic Education", "Chemistry", "Physics", "Biology", "Islamic Studies", "CRE", "ICT", "French", "Agriculture", "Visual Art"],
+            Agriculture: ["English Language", "Mathematics", "Civic Education", "Chemistry", "Animal Husbandry", "Horticulture", "Forestry", "Islamic Studies", "CRE", "ICT", "French", "Agriculture", "Art"]
+        };
+
+        const gradingScale = {
+            A1: { min: 85, color: '#4caf50' },
+            B2: { min: 84, color: '#2196f3' },
+            B3: { min: 74 , color: '#ff9800' },
+            C4: { min: 60, color: '#f44336' },
+            C5: { min: 55, color: '#9c27b0' },
+            C6: { min: 50, color: '#9c27b0' },
+            D7: { min: 45, color: '#9c27b0' },
+            E8: { min: 40, color: '#9c27b0' },
+            F9: { min: 0, color: '#9c27b0' }
+        };
+
+        // State Management
+        let appState = {
+            currentGrade: null,
+            currentClass: null,
+            currentSubject: null,
+            currentStudentIndex: 0,
+            scores: {}
+        };
+
+        // Initialize
+        document.getElementById('gradeSelect').addEventListener('change', handleGradeChange);
+        document.getElementById('classSelect').addEventListener('change', handleClassChange);
+        document.getElementById('subjectSelect').addEventListener('change', handleSubjectChange);
+
+        function handleGradeChange(e) {
+            const grade = e.target.value;
+            appState.currentGrade = grade;
+            appState.currentClass = null;
+            appState.currentSubject = null;
+
+            const classSelect = document.getElementById('classSelect');
+            classSelect.innerHTML = '<option value="">-- Choose Class --</option>';
+            classSelect.disabled = !grade;
+
+            if (grade) {
+                const classes = Object.keys(classesData[grade]);
+                classes.forEach(cls => {
+                    classSelect.innerHTML += `<option value="${cls}">${cls}</option>`;
+                });
+            }
+
+            updateDashboard();
+        }
+
+        function handleClassChange(e) {
+            const cls = e.target.value;
+            appState.currentClass = cls;
+            appState.currentSubject = null;
+            appState.currentStudentIndex = 0;
+
+            const subjectSelect = document.getElementById('subjectSelect');
+            subjectSelect.innerHTML = '<option value="">-- Choose Subject --</option>';
+            subjectSelect.disabled = !cls;
+
+            if (cls) {
+                const subjects = subjectsByClass[cls];
+                subjects.forEach(subject => {
+                    subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+                });
+            }
+
+            updateDashboard();
+        }
+
+        function handleSubjectChange(e) {
+            const subject = e.target.value;
+            appState.currentSubject = subject;
+            appState.currentStudentIndex = 0;
+
+            if (subject && appState.currentGrade && appState.currentClass) {
+                const key = `${appState.currentGrade}-${appState.currentClass}-${subject}`;
+                if (!appState.scores[key]) {
+                    appState.scores[key] = {};
+                }
+                
+                const students = classesData[appState.currentGrade][appState.currentClass];
+                students.forEach(student => {
+                    if (!appState.scores[key][student]) {
+                        appState.scores[key][student] = { test: null, exam: null, absent: false, na: false };
+                    }
+                });
+            }
+
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            const emptyDashboard = document.getElementById('emptyDashboard');
+            const scoreSection = document.getElementById('scoreSection');
+
+            if (!appState.currentSubject) {
+                emptyDashboard.style.display = 'block';
+                scoreSection.classList.remove('active');
+                return;
+            }
+
+            emptyDashboard.style.display = 'none';
+            scoreSection.classList.add('active');
+
+            renderStudentForm();
+            renderResults();
+        }
+
+        function renderStudentForm() {
+            const students = classesData[appState.currentGrade][appState.currentClass];
+            const currentStudent = students[appState.currentStudentIndex];
+
+            const studentInfo = document.getElementById('studentInfo');
+            studentInfo.innerHTML = `
+                <h2>${currentStudent}</h2>
+                <p>Student ${appState.currentStudentIndex + 1} of ${students.length}</p>
+            `;
+
+            const progressPercent = ((appState.currentStudentIndex / students.length) * 100).toFixed(0);
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = progressPercent + '%';
+            progressFill.textContent = progressPercent + '%';
+
+            const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+            const studentScores = appState.scores[key][currentStudent];
+
+            const scoreEntry = document.getElementById('scoreEntry');
+            scoreEntry.innerHTML = `
+                <h3>${appState.currentSubject} Scores</h3>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="testScore">Test Score:</label>
+                        <input type="number" id="testScore" min="0" max="100" placeholder="0-100" value="${studentScores.test || ''}" ${studentScores.testAbsent ? 'disabled' : ''}>
+                    </div>
+                    <div class="input-field">
+                        <label for="examScore">Exam Score:</label>
+                        <input type="number" id="examScore" min="0" max="100" placeholder="0-100" value="${studentScores.exam || ''}" ${studentScores.examAbsent ? 'disabled' : ''}>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-absent" onclick="markTestAbsent()">Absent (Test)</button>
+                    <button class="btn-absent" onclick="markExamAbsent()">Absent (Exam)</button>
+                    <button class="btn-na" onclick="markNA()">N/A</button>
+                    <button class="btn-submit" onclick="nextStudent()">Next Student</button>
+                </div>
+            `;
+        }
+
+        function markTestAbsent() {
+            const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+            const students = classesData[appState.currentGrade][appState.currentClass];
+            const currentStudent = students[appState.currentStudentIndex];
+
+            appState.scores[key][currentStudent].testAbsent = !appState.scores[key][currentStudent].testAbsent;
+            appState.scores[key][currentStudent].test = null;
+
+            renderStudentForm();
+            showToast('Test marked as absent');
+        }
+
+        function markExamAbsent() {
+            const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+            const students = classesData[appState.currentGrade][appState.currentClass];
+            const currentStudent = students[appState.currentStudentIndex];
+
+            appState.scores[key][currentStudent].examAbsent = !appState.scores[key][currentStudent].examAbsent;
+            appState.scores[key][currentStudent].exam = null;
+
+            renderStudentForm();
+            showToast('Exam marked as absent');
+        }
+
+        function markNA() {
+            const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+            const students = classesData[appState.currentGrade][appState.currentClass];
+            const currentStudent = students[appState.currentStudentIndex];
+
+            appState.scores[key][currentStudent].na = !appState.scores[key][currentStudent].na;
+            appState.scores[key][currentStudent].test = null;
+            appState.scores[key][currentStudent].exam = null;
+
+            renderStudentForm();
+            showToast('Student marked as N/A');
+        }
+
+        function nextStudent() {
+            const testScore = document.getElementById('testScore').value;
+            const examScore = document.getElementById('examScore').value;
+            const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+            const students = classesData[appState.currentGrade][appState.currentClass];
+            const currentStudent = students[appState.currentStudentIndex];
+
+            if (!appState.scores[key][currentStudent].na && !appState.scores[key][currentStudent].testAbsent && !testScore) {
+                showToast('Please enter test score or mark as absent', true);
+                return;
+            }
+
+            if (!appState.scores[key][currentStudent].na && !appState.scores[key][currentStudent].examAbsent && !examScore) {
+                showToast('Please enter exam score or mark as absent', true);
+                return;
+            }
+
+            appState.scores[key][currentStudent].test = testScore ? parseInt(testScore) : null;
+            appState.scores[key][currentStudent].exam = examScore ? parseInt(examScore) : null;
+
+            saveProgress();
+
+            if (appState.currentStudentIndex < students.length - 1) {
+                appState.currentStudentIndex++;
+                renderStudentForm();
+                showToast('Score saved successfully');
+            } else {
+                showToast('All scores entered!');
+            }
+
+            renderResults();
+        }
+
+        function renderResults() {
+            const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+            const students = classesData[appState.currentGrade][appState.currentClass];
+            const resultsTable = document.getElementById('resultsTable');
+            const resultsBody = document.getElementById('resultsBody');
+
+            resultsBody.innerHTML = '';
+            let completedCount = 0;
+
+            students.forEach(student => {
+                const scores = appState.scores[key][student];
+                const row = document.createElement('tr');
+
+                let testDisplay = '-';
+                let examDisplay = '-';
+                let average = '-';
+                let grade = '-';
+
+                if (scores.na) {
+                    testDisplay = '<span class="na-indicator">N/A</span>';
+                    examDisplay = '<span class="na-indicator">N/A</span>';
+                } else {
+                    if (scores.testAbsent) {
+                        testDisplay = '<span class="absent-indicator">Absent</span>';
+                    } else if (scores.test !== null) {
+                        testDisplay = scores.test;
+                        completedCount++;
+                    }
+
+                    if (scores.examAbsent) {
+                        examDisplay = '<span class="absent-indicator">Absent</span>';
+                    } else if (scores.exam !== null) {
+                        examDisplay = scores.exam;
+                    }
+
+                    if (scores.test !== null && scores.exam !== null && !scores.testAbsent && !scores.examAbsent) {
+                        average = Math.round((scores.test + scores.exam) / 2);
+                        grade = calculateGrade(average);
+                    }
+                }
+
+                const gradeClass = grade !== '-' ? `grade-${grade}` : '';
+
+                row.innerHTML = `
+                    <td>${student}</td>
+                    <td>${testDisplay}</td>
+                    <td>${examDisplay}</td>
+                    <td>${average}</td>
+                    <td class="${gradeClass}">${grade}</td>
+                `;
+
+                resultsBody.appendChild(row);
+            });
+
+            if (completedCount > 0) {
+                resultsTable.style.display = 'table';
+            }
+        }
+
+        function calculateGrade(average) {
+            for (const [grade, gradeInfo] of Object.entries(gradingScale)) {
+                if (average >= gradeInfo.min) {
+                    return grade;
+                }
+            }
+            return 'F';
+        }
+
+        function downloadReport() {
+            const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+            const students = classesData[appState.currentGrade][appState.currentClass];
+
+            let csv = 'Student Name,Test Score,Exam Score,Average,Grade\n';
+
+            students.forEach(student => {
+                const scores = appState.scores[key][student];
+                let test = '-';
+                let exam = '-';
+                let avg = '-';
+                let grade = '-';
+
+                if (!scores.na) {
+                    if (!scores.testAbsent && scores.test !== null) test = scores.test;
+                    else if (scores.testAbsent) test = 'Absent';
+
+                    if (!scores.examAbsent && scores.exam !== null) exam = scores.exam;
+                    else if (scores.examAbsent) exam = 'Absent';
+
+                    if (scores.test !== null && scores.exam !== null && !scores.testAbsent && !scores.examAbsent) {
+                        avg = Math.round((scores.test + scores.exam) / 2);
+                        grade = calculateGrade(avg);
+                    }
+                } else {
+                    test = 'N/A';
+                    exam = 'N/A';
+                }
+
+                csv += `"${student}",${test},${exam},${avg},${grade}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}-Report.csv`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            showToast('Report downloaded successfully');
+        }
+
+        function resetData() {
+            if (confirm('Are you sure you want to reset all scores for this subject?')) {
+                const key = `${appState.currentGrade}-${appState.currentClass}-${appState.currentSubject}`;
+                delete appState.scores[key];
+                appState.currentStudentIndex = 0;
+                handleSubjectChange({ target: { value: appState.currentSubject } });
+                showToast('Data reset successfully');
+            }
+        }
+
+        function saveProgress() {
+            localStorage.setItem('appState', JSON.stringify(appState));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('appState');
+            if (saved) {
+                appState = JSON.parse(saved);
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Load saved progress on page load
+        window.addEventListener('load', loadProgress);
+    </script>
+</body>
+</html>
